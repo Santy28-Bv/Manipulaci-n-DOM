@@ -1,92 +1,152 @@
-"use strict";
+'use strict';
 
-
-// Declaración de utilidades y referencias
+// =====================
+// Utilidades
+// =====================
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-const buildcard = ({title, text, tags}) => {
+// =====================
+// Crear card
+// =====================
+const buildCard = (title, text, tags = '') => {
   const article = document.createElement('article');
   article.className = 'card';
   article.dataset.tags = tags;
+
   article.innerHTML = `
-  <h3 class="card-title"> </h3>
-  <p class="card-text"></p>
-  <div class="card-actions">
-              <button class="btn small" type="button" data-action="like">👍 Like</button>
-              <button class="btn small ghost" type="button" data-action="remove">Eliminar</button>
-              <span class="badge" aria-label="likes">0</span>
-            </div>
+    <h3 class="card-title"></h3>
+    <p class="card-text"></p>
+    <div class="card-actions">
+      <button class="btn small" type="button" data-action="like">👍 Like</button>
+      <button class="btn small ghost" type="button" data-action="remove">Eliminar</button>
+      <span class="badge" aria-label="likes">0</span>
+    </div>
   `;
 
-  //hacer esto es lo mismo que poner directo el html
-  //es buena practica ya que ayuda a prevenir inyecciones en el HTML
   article.querySelector('.card-title').textContent = title;
   article.querySelector('.card-text').textContent = text;
+
   return article;
 };
 
-const estadoUI = $("#estadoUI");
+// =====================
+// Estado UI
+// =====================
+const estadoUI = $('#estadoUI');
 const setEstado = (msg) => {
   estadoUI.textContent = msg;
 };
-setEstado("Un momentillo, un momentillo...");
+setEstado('Listo');
 
-// Referencias a elementos del DOM
-const btnCambiarMensaje = $("#btnCambiarMensaje");
-const titulo = $("#tituloPrincipal");
-const subtitulo = $("#subtitulo");
+// =====================
+// Cambiar mensajes
+// =====================
+const btnCambiar = $('#btnCambiarMensaje');
+const titulo = $('#tituloPrincipal');
+const subtitulo = $('#subtitulo');
 
-// Manejador de eventos
+btnCambiar.addEventListener('click', () => {
+  const alt = titulo.dataset.alt === '1';
 
-btnCambiarMensaje.addEventListener("click", () => {
-  const alt = titulo.dataset.alt === "1";
-  titulo.textContent = alt ? "¡Hola, Mundo!" : "¡Bienvenidos a la Aplicación!";
+  titulo.textContent = alt
+    ? 'Bienvenido a la aplicación'
+    : 'Hola, mundo';
+
   subtitulo.textContent = alt
-    ? "Esta es una aplicación de ejemplo."
-    : "¡Disfruta tu estancia!";
+    ? 'hola bb'
+    : 'tilin';
 
-  titulo.dataset.alt = alt ? "0" : "1";
-  setEstado("Mensaje cambiado.");
+  titulo.dataset.alt = alt ? '0' : '1';
+  setEstado('Textos actualizados');
 });
 
-const listArticulos = $('listaArticuloos');
-listaArticulos.addEventListener('mouseover', (event) => {
-  const card = event.target.closest('.card');
+// =====================
+// Highlight cards
+// =====================
+const listaArticulos = $('#listaArticulos');
+
+listaArticulos.addEventListener('mouseover', (e) => {
+  const card = e.target.closest('.card');
   if (!card) return;
   card.classList.add('is-highlight');
 });
 
-listaArticulos.addEventListener('mouseout', (event) => {
-  const card = event.target.closest('.card');
+listaArticulos.addEventListener('mouseout', (e) => {
+  const card = e.target.closest('.card');
   if (!card) return;
   card.classList.remove('is-highlight');
 });
 
-//Agregar elementos al DOM
+// =====================
+// Agregar card
+// =====================
 const btnAgregarCard = $('#btnAgregarCard');
-const listaArticulos2 = $('#listaArticulos');
 
 btnAgregarCard.addEventListener('click', () => {
-  const new_article = buildcard({
-    title: 'Artículo Nuevo',
-    text: 'Este es un artículo agregado dinámicamente.', 
-    tags: 'nuevo, dinámico'
-  });
-  listaArticulos2.append(new_article);
-  setEstado('Nueva card agregada.');
+  const newArticle = buildCard(
+    'Nuevo Artículo',
+    'Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus, voluptate.',
+    'nuevo,articulo'
+  );
+
+  listaArticulos.append(newArticle);
+  setEstado('Nuevo artículo agregado');
 });
 
-//Eliminar elementos agregados al DOM
-const btnEliminarCard = $('#btnLimpiar');
-btnEliminarCard.addEventListener('click', () => {
-  //el # hace que listaArticulos haga referencia a la id del HTML
-  const cards = $$('#listaArticulos .card');
-  let removed = 0;
-  cards.forEach(card => {
-    if ( card.dataset.seed == 'true') return;
+
+
+// =====================
+// Limpiar cards
+// =====================
+const btnLimpiar = $('#btnLimpiar');
+
+btnLimpiar.addEventListener('click', () => {
+    const cards = $$('#listaArticulos .card');
+    let removed = 0;
+
+    cards.forEach(card => {
+    if (card.dataset.seed === 'true') return;
     card.remove();
     removed++;
-  });
-  setEstado(`Articulos eliminados: ${removed}`);
 });
+
+    setEstado(`Artículos eliminados: ${removed}`);
+});
+
+
+// const likeButtons = document.querySelectorAll('#listaArticulos button[data-action="like"]');
+// likeButtons.forEach(btn => {
+//     btn.addEventListener('click', () => {
+//         const card = btn.closest('.card');
+//         hacerLike(card);
+//     });
+// });
+
+
+// delegacion de eventos para los eventos
+const listaArticulos3 = $('#listaArticulos');
+listaArticulos3.addEventListener('click', (e) => {
+    //se hizo click en un btn like? 
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return; 
+    const card = btn.closest('.card');
+    if(!card) return;
+    const action = btn.dataset.action;
+    if (action === 'like') hacerLike(card);
+    if (action === 'remove') doRemove(card);
+});
+
+const hacerLike = (card) => {
+        const badge = card.querySelector('.badge');
+        const currentLikes = Number(badge.textContent) || 0;
+        badge.textContent = currentLikes + 1;
+        setEstado('+1 Like');
+};
+const doRemove = (card) => {
+    const badge = card.querySelector('.badge');
+    const currentLikes = Number(badge.textContent) || 0; 
+    
+    badge.textContent = currentLikes > 0 ? currentLikes - 1 : 0;
+    setEstado('-1 Like');
+};
