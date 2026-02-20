@@ -1,192 +1,252 @@
 'use strict';
 
-// =====================
-// Utilidades
-// =====================
+// Declaración de utilidades y referencias
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-// =====================
-// Crear card
-// =====================
-const buildCard = (title, text, tags = '') => {
-  const article = document.createElement('article');
-  article.className = 'card';
-  article.dataset.tags = tags;
-
-  article.innerHTML = `
-    <h3 class="card-title"></h3>
-    <p class="card-text"></p>
-    <div class="card-actions">
-      <button class="btn small" type="button" data-action="like">👍 Like</button>
-      <button class="btn small ghost" type="button" data-action="remove">Eliminar👎</button>
-      <span class="badge" aria-label="likes">0</span>
-    </div>
-  `;
-
-  article.querySelector('.card-title').textContent = title;
-  article.querySelector('.card-text').textContent = text;
-
-  return article;
+const buildcard = ({title, text, tags}) => {
+    const article = document.createElement('article');
+    article.className = 'card';
+    article.dataset.tags = tags;
+    article.innerHTML = `
+        <h3 class="card-title"></h3>
+        <p class="card-text"></p>
+        <div class="card-actions">
+              <button class="btn small" type="button" data-action="like">👍 Like</button>
+              <button class="btn small ghost" type="button" data-action="remove">Dislike</button>
+              <span class="badge" aria-label="likes">0</span>
+        </div>
+    `;
+    article.querySelector('.card-title').textContent = title;
+    article.querySelector('.card-text').textContent = text;
+    return article;
 };
 
-// =====================
-// Estado UI
-// =====================
+
 const estadoUI = $('#estadoUI');
-const setEstado = (msg) => {
-  if (estadoUI) estadoUI.textContent = msg;
-};
+const setEstado = (msg) => { estadoUI.textContent = msg; };
 setEstado('Listo');
 
-// =====================
-// Cambiar mensajes
-// =====================
-const btnCambiar = $('#btnCambiarMensaje');
+// Referencias a elementos del DOM
+const btnCambiarMensaje = $('#btnCambiarMensaje');
 const titulo = $('#tituloPrincipal');
 const subtitulo = $('#subtitulo');
 
-if (btnCambiar) {
-  btnCambiar.addEventListener('click', () => {
+// Manejador de eventos
+btnCambiarMensaje.addEventListener('click', () => {
     const alt = titulo.dataset.alt === '1';
 
     titulo.textContent = alt
-      ? 'Bienvenido a la aplicación'
-      : 'Hola, mundo';
+        ? '¡Bienvenido a la Aplicación!'
+        : '¡Hola, mundo!';
 
     subtitulo.textContent = alt
-      ? 'hola bb'
-      : 'tilin';
+        ? 'Explora las funcionalidades disponibles.'
+        : 'Hoy veremos cómo manipular el DOM.';
 
-    titulo.dataset.alt = alt ? '0' : '1';
+    titulo.dataset.alt = alt  ? '0' : '1';
     setEstado('Textos actualizados');
-  });
-}
+});
 
-// =====================
-// Highlight cards
-// =====================
 const listaArticulos = $('#listaArticulos');
+listaArticulos.addEventListener('mouseover', (event) => {
+    const card = event.target.closest('.card');
+    if (!card) return;
+    card.classList.add('is-highlight');
+    
+ });
+ listaArticulos.addEventListener('mouseout', (event) => {
+    const card = event.target.closest('.card');
+    if (!card) return;
+    card.classList.remove('is-highlight');
+ });
 
-listaArticulos.addEventListener('mouseover', (e) => {
-  const card = e.target.closest('.card');
-  if (!card) return;
-  card.classList.add('is-highlight');
-});
+ // Agregar elementos al DOM
+ const btnAgregarCard = $('#btnAgregarCard');
+ const listaArticulos2 = $('#listaArticulos');
 
-listaArticulos.addEventListener('mouseout', (e) => {
-  const card = e.target.closest('.card');
-  if (!card) return;
-  card.classList.remove('is-highlight');
-});
-
-// =====================
-// Agregar card
-// =====================
-const btnAgregarCard = $('#btnAgregarCard');
-
-if (btnAgregarCard) {
-  btnAgregarCard.addEventListener('click', () => {
-    const newArticle = buildCard(
-      'Nuevo Artículo',
-      'Este es un nuevo articulo xd.',
-      'nuevo,articulo'
-    );
-
-    listaArticulos.append(newArticle);
-    setEstado('Nuevo artículo agregado');
-  });
-}
-
-// =====================
-// Limpiar cards (Botón borrar todo)
-// =====================
-const btnLimpiar = $('#btnLimpiar');
-
-if (btnLimpiar) {
-  btnLimpiar.addEventListener('click', () => {
-    const cards = $$('#listaArticulos .card');
-    let removed = 0;
-
-    cards.forEach(card => {
-      if (card.dataset.seed === 'true') return;
-      card.remove();
-      removed++;
+btnAgregarCard.addEventListener('click', () => {
+    const article = buildcard({
+        title: 'Nuevo Artículo',
+        text: 'Este es un nuevo artículo agregado al DOM.',
+        tags: 'nuevo artículo'
     });
 
-    setEstado(`Artículos eliminados: ${removed}`);
-  });
-}
-
-// =====================
-// Acciones de Card (Delegación de eventos)
-// =====================
-listaArticulos.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return; 
-    
-    const card = btn.closest('.card');
-    if(!card) return;
-    
-    const action = btn.dataset.action;
-    if (action === 'like') hacerLike(card);
-    if (action === 'remove') doRemove(card);
+    listaArticulos2.append(article);
+    setEstado('Nueva card agregada');
 });
 
-const hacerLike = (card) => {
+// Eliminar elementos agregados al DOM
+const btnEliminarCard = $('#btnLimpiar');
+btnEliminarCard.addEventListener('click', () => {
+    const cards = $$('#listaArticulos .card');
+    let removed = 0;
+    cards.forEach(card => { 
+        if ( card.dataset.seed == 'true' ) return;
+        card.remove();
+        removed++;
+    });
+    setEstado('Artículos eliminados: ' + removed);
+});
+
+// Manejador para los botones like
+// const likeButtons = document.querySelectorAll('#listaArticulos button[data-action="like"]');
+// likeButtons.forEach(btn => {
+//     btn.addEventListener('click', () => { 
+//         const card = btn.closest('.card');
+//         hacerLike(card);
+//     });
+// });
+
+// Delegación de eventos para los botones like
+const listaArticulos3 = $('#listaArticulos');
+listaArticulos3.addEventListener('click', (e) => {
+    // ¿Se hizo click en un botón ?
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return; // No es un botón de like, ignorar
+    const card = btn.closest('.card');
+    if (!card) return; // No se encontró la card, ignorar
+    const action = btn.dataset.action;
+    if (action === 'like')  doLike(card);
+    if (action === 'remove') doRemove(card);
+ });
+
+const doLike = (card) => {
     const badge = card.querySelector('.badge');
-    const currentLikes = Number(badge.textContent) || 0; 
+    const currentLikes = Number(badge.textContent) || 0;
     badge.textContent = currentLikes + 1;
-    setEstado('+1 Like');
+    setEstado('Like + 1');
 };
 
 const doRemove = (card) => {
     const badge = card.querySelector('.badge');
-    const currentLikes = Number(badge.textContent) || 0; 
-    // Resta 1 si es mayor a 0, si no, se queda en 0
-    badge.textContent = currentLikes > 0 ? currentLikes - 1 : 0;
-    setEstado('-1 Like');
+    const currentLikes = Number(badge.textContent) || 0;
+    currentLikes > 0 
+        ? badge.textContent = currentLikes - 1 
+        : badge.textContent = 0;
+    setEstado('-1 like');
 };
 
-// =====================
-// Filtro (Corregido)
-// =====================
+
+// Evento input: filtrar mientras se escribe en la caja de texto
 const filtro = $('#filtro');
 
-// Simplificamos la función para que devuelva true/false directamente
-const matchText = (card, query) => {
-  const title = card.querySelector('.card-title')?.textContent.toLowerCase() || '';
-  const text = card.querySelector('.card-text')?.textContent.toLowerCase() || '';
-  const haystack = title + ' ' + text; 
-  return haystack.includes(query);
-};
-
-if (filtro) {
-  filtro.addEventListener('input', () => {
-    const query = filtro.value.trim().toLowerCase();
-    // Corregido: Selector con ID # y sin espacios extra
-    const cards = $$('#listaArticulos .card');
-
-    cards.forEach((card) => {
-      const ok = query === '' || matchText(card, query);
-      // Funciona si en tu CSS el selector es [hidden]
-      card.hidden = !ok; 
-    });
-
-    setEstado(query === '' ? 'Filtro vacío' : `Buscando: "${query}"`);
-  });
+const matchText = (card, q) => {
+    const title = card.querySelector('.card-title')?.textContent ?? '';
+    const text = card.querySelector('.card-text')?.textContent ?? '';
+    const haystack = (title + ' ' + text).toLowerCase();
+    return haystack.includes(q);
 }
 
-const chips = $$('.chip');
-chips.forEach(chip => {
-    chip.addEventListener('click', () => {
-        const tag = chip.dataset.tag;
-        const cards = $$('#listaArticulos .card');
-        cards.forEach(card => {
-            const tags = card.dataset.tags.toLowerCase();
-            const ok = tags.includes(tag);
-            card.hidden = !ok;
-        });
-        setEstado(`Filtro por etiqueta: "${tag}"`);
+
+filtro.addEventListener('input', ()=>{
+    // q: lo que el usuario escribe en el input
+    // const q = filtro.value.trim().toLowerCase();
+    // const cards = $$('#listaArticulos .card');
+
+    // cards.forEach((card) => {
+    //     const ok = q === '' ? true : matchText(card, q);
+    //     card.hidden = !ok;
+    // });
+
+    // setEstado( q === '' ? 'Filtro vacío' : `Filtro texto: "${q}"`);
+
+    filterState.q = filtro.value.trim().toLowerCase();
+    applyFilters();
+});
+
+const chips = $('#chips');
+chips.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+
+    const tag = (chip.dataset.tag || '').toLowerCase();
+    filterState.tag = (filterState.tag === tag) 
+      ? '' 
+      : tag; 
+    applyFilters();
+
+    // const cards = $$('#listaArticulos .card');
+    // cards.forEach((card) => {
+    //     // const tags = (card.dataset.tags || '').toLowerCase();
+    //     // card.hidden = !tags.includes(tag);
+
+    //     const ok = q === '' ? true : matchTag(card, q);
+    //     card.hidden = !ok;
+    // });
+    // setEstado(`Filtro por etiqueta: "${tag}"`);
+});
+
+const filterState = {
+      q: '',
+    tag: '',
+};
+
+const matchTag = (card, tag) => { 
+    if (!tag) return true;
+    const tags = (card.dataset.tags || '').toLowerCase();
+    return tags.includes(tag.toLowerCase());
+};
+
+const applyFilters = () => {
+    const cards = $$('#listaArticulos .card');
+    cards.forEach((card) => {
+        const okText = filterState.q 
+            ? matchText(card, filterState.q) 
+            : true;
+        const okTag = matchTag(card, filterState.tag);
+        card.hidden = !(okText && okTag);
     });
+
+    const parts = [];
+    if (filterState.q) parts.push(`texto: "${filterState.q}"`);
+    if (filterState.tag) parts.push(`tag: "${filterState.tag}"`);
+    setEstado(parts.length > 0 
+        ? `Filtros :  ${parts.join(' + ')}` 
+        : 'Filtros: ninguno');
+};
+
+const form = $('#formNewsletter');
+const email = $('#email');
+const interes = $('#interes');
+const feedback = $('#feedback');
+
+//Validación (Expresion regular simple para email)
+
+const isValidEmail = (value) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+form.addEventListener('submit', (e) => {
+e.preventDefault();
+const valuesEmail = email.value.trim();
+const valuesInteres = interes.value.trim();
+
+email.classList.remove('is-invalid');
+interes.classList.remove('is-invalid');
+feedback.textContent = '';
+
+
+let ok = true;
+
+if (!isValidEmail(valuesEmail)) {
+    email.classList.add('is-invalid');
+    ok = false;
+}
+if (!valuesInteres) {
+    interes.classList.add('is-invalid');
+    ok = false;
+}
+if (!ok) {
+    feedback.textContent = 'Escribe bien no seas naco.';
+    setEstado('Formulario con errores');
+    return;
+}
+if (ok) {
+    feedback.textContent = 'Solicitud enviada con éxito.';
+    setEstado('Formulario enviado sin errores');
+    return;
+}
+
+
 });
