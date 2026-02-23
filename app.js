@@ -215,6 +215,7 @@ const feedback = $('#feedback');
 
 const isValidEmail = (value) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
 }
 
 form.addEventListener('submit', (e) => {
@@ -250,3 +251,42 @@ if (ok) {
 
 
 });
+
+//CARGA AYSC NOTICIAS
+const listaNoticias = $('#listaNoticias');
+
+const renderNoticias = (items) => {
+    listaNoticias.innerHTML = '';
+
+    if (!items || items.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'No se encontraron noticias disponibles.';
+        listaNoticias.append(li);
+        return;
+    }
+    items.forEach((t) => {
+        const li = document.createElement('li');
+        li.textContent = t;
+    listaNoticias.append(li);
+    });
+};
+
+// renderNoticias(['Noticia 1', 'Noticia 2', 'Noticia 3']);
+
+//simular servicio de fetch
+ const fetchNoticias = () => {
+    return new Promise((resolve, reject) => {
+        const shouldFail = Math.random() < 0.2; // 20% de probabilidad de fallo
+    setTimeout(() => {
+        if (shouldFail) {
+            reject(new Error('Error al cargar las noticias. Intenta de nuevo.'));
+            return;
+        }
+        resolve([
+            'Noticia 1: Avatieron al mencho.',
+            'Noticia 2: Jefrrey Epstein muere.',
+            'Noticia 3: Un pelirojo.'
+        ]);
+    }, 1500);
+    });
+}
