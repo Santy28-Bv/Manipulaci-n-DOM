@@ -276,17 +276,37 @@ const renderNoticias = (items) => {
 //simular servicio de fetch
  const fetchNoticias = () => {
     return new Promise((resolve, reject) => {
-        const shouldFail = Math.random() < 0.2; // 20% de probabilidad de fallo
+        const shouldFail = Math.random() < 0.5; // 20% de probabilidad de fallo
     setTimeout(() => {
         if (shouldFail) {
             reject(new Error('Error al cargar las noticias. Intenta de nuevo.'));
             return;
         }
-        resolve([
-            'Noticia 1: Avatieron al mencho.',
-            'Noticia 2: Jefrrey Epstein muere.',
-            'Noticia 3: Un pelirojo.'
-        ]);
+        // resolve([
+        //     'Noticia 1: Avatieron al mencho.',
+        //     'Noticia 2: Jefrrey Epstein muere.',
+        //     'Noticia 3: Un pelirojo.'
+        // ]);
     }, 1500);
     });
 }
+// Referencia usando tu utilidad personalizada
+const btnCargarNoticias = $('#btnCargar');
+
+btnCargarNoticias.addEventListener('click', async () => {
+    // 1. Bloquear el botón (Sintaxis nativa)
+    btnCargarNoticias.disabled = true;
+    setEstado('Cargando noticias...');
+
+    try {
+        const items = await fetchNoticias();
+        
+        renderNoticias(items);
+        setEstado('Noticias cargadas con éxito');
+    } catch (error) {
+
+        setEstado('Error en la carga');
+    } finally {
+        btnCargarNoticias.disabled = false;
+    }
+});
