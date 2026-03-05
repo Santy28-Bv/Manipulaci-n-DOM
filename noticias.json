@@ -1,0 +1,19 @@
+{
+  "noticias": [
+    {
+      "id": 1,
+      "titulo": "Un pelon llega a tlaxcala",
+      "descripcion": "Un pelon ha llegado a Tlaxcala, causando gran revuelo entre los habitantes."
+    },
+    {
+      "id": 2,
+      "titulo": "Muere el mencho",
+      "descripcion": "Por mencho"
+    },
+    {
+      "id": 3,
+      "titulo": "USA ataca a Irán",
+      "descripcion": ""
+    }
+  ]
+}

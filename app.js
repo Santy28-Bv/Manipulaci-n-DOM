@@ -13,7 +13,7 @@ const buildcard = ({title, text, tags}) => {
         <p class="card-text"></p>
         <div class="card-actions">
               <button class="btn small" type="button" data-action="like">👍 Like</button>
-              <button class="btn small ghost" type="button" data-action="remove">Dislike</button>
+              <button class="btn small ghost" type="button" data-action="remove">Eliminar</button>
               <span class="badge" aria-label="likes">0</span>
         </div>
     `;
@@ -82,7 +82,7 @@ btnEliminarCard.addEventListener('click', () => {
     const cards = $$('#listaArticulos .card');
     let removed = 0;
     cards.forEach(card => { 
-        if ( card.dataset.seed == 'true' ) return;
+        if ( card.dataset.seed === 'true' ) return;
         card.remove();
         removed++;
     });
@@ -124,7 +124,7 @@ const doRemove = (card) => {
     currentLikes > 0 
         ? badge.textContent = currentLikes - 1 
         : badge.textContent = 0;
-    setEstado('-1 like');
+    setEstado('Se eliminó un like de un artículo');
 };
 
 
@@ -211,48 +211,42 @@ const email = $('#email');
 const interes = $('#interes');
 const feedback = $('#feedback');
 
-//Validación (Expresion regular simple para email)
-
-const isValidEmail = (value) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-
-}
+// Validar el email con una expresión regular simple
+const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 form.addEventListener('submit', (e) => {
-e.preventDefault();
-const valuesEmail = email.value.trim();
-const valuesInteres = interes.value.trim();
+    e.preventDefault(); // Evitar el envío del formulario
+    const valueEmail = email.value.trim();
+    const valueInteres = interes.value.trim();
 
-email.classList.remove('is-invalid');
-interes.classList.remove('is-invalid');
-feedback.textContent = '';
+    email.classList.remove('is-invalid');
+    interes.classList.remove('is-invalid');
+    feedback.textContent = '';
 
+    let ok = true;
 
-let ok = true;
+    if (!isValidEmail(valueEmail)) {
+        email.classList.add('is-invalid');
+        ok = false;
+    }
+    if (!valueInteres ) {
+        interes.classList.add('is-invalid');
+        ok = false;
+    }
+    if ( !ok ) {
+        feedback.textContent = 'Revisa los campos marcados';
+        setEstado('Formulario con errores');
+        return;
+    }
 
-if (!isValidEmail(valuesEmail)) {
-    email.classList.add('is-invalid');
-    ok = false;
-}
-if (!valuesInteres) {
-    interes.classList.add('is-invalid');
-    ok = false;
-}
-if (!ok) {
-    feedback.textContent = 'Escribe bien no seas naco.';
-    setEstado('Formulario con errores');
-    return;
-}
-if (ok) {
-    feedback.textContent = 'Solicitud enviada con éxito.';
-    setEstado('Formulario enviado sin errores');
-    return;
-}
-
-
+    // Simular envío de datos
+    feedback.textContent = `¡Gracias por suscribirte! al tema "${valueInteres}"`;
+    setEstado('Formulario enviado con éxito.');
+    form.reset();
 });
 
-//CARGA AYSC NOTICIAS
+
+// carga asíncrona de noticias
 const listaNoticias = $('#listaNoticias');
 
 const renderNoticias = (items) => {
@@ -260,53 +254,58 @@ const renderNoticias = (items) => {
 
     if (!items || items.length === 0) {
         const li = document.createElement('li');
-        li.textContent = 'No se encontraron noticias disponibles.';
+        li.textContent = 'No se encontraron noticias.';
         listaNoticias.append(li);
         return;
     }
-    items.forEach((t) => {
+
+    items.forEach(noticia => {
         const li = document.createElement('li');
-        li.textContent = t;
-    listaNoticias.append(li);
+
+        li.innerHTML = `
+            <strong>${noticia.titulo}</strong><br>
+            <span>${noticia.descripcion}</span>
+        `;
+
+        listaNoticias.append(li);
     });
 };
 
-// renderNoticias(['Noticia 1', 'Noticia 2', 'Noticia 3']);
+//Noticias
+const fetchNoticias = async () => {
+    const shouldFail = Math.random() < 0.2; 
 
-//simular servicio de fetch
- const fetchNoticias = () => {
-    return new Promise((resolve, reject) => {
-        const shouldFail = Math.random() < 0.5; // 20% de probabilidad de fallo
-    setTimeout(() => {
-        if (shouldFail) {
-            reject(new Error('Error al cargar las noticias. Intenta de nuevo.'));
-            return;
-        }
-        // resolve([
-        //     'Noticia 1: Avatieron al mencho.',
-        //     'Noticia 2: Jefrrey Epstein muere.',
-        //     'Noticia 3: Un pelirojo.'
-        // ]);
-    }, 1500);
-    });
-}
-// Referencia usando tu utilidad personalizada
-const btnCargarNoticias = $('#btnCargar');
+    if (shouldFail) {
+        throw new Error('Hubo una probabilidad de que fallara y fallo ahorita JAJAJ');
+    }
 
-btnCargarNoticias.addEventListener('click', async () => {
-    // 1. Bloquear el botón (Sintaxis nativa)
-    btnCargarNoticias.disabled = true;
+    const response = await fetch('./noticias.json');
+
+    if (!response.ok) {
+        throw new Error(`Error HTTP: ${response.status} - No se pudo cargar el JSON`);
+    }
+    const data = await response.json();
+    return data.noticias;
+};
+
+const btnCargar = $('#btnCargar');
+btnCargar.addEventListener('click', async () => {
     setEstado('Cargando noticias...');
+    btnCargar.disabled = true;
 
     try {
         const items = await fetchNoticias();
-        
         renderNoticias(items);
-        setEstado('Noticias cargadas con éxito');
+        setEstado('la noticia se a cargado');
     } catch (error) {
-
-        setEstado('Error en la carga');
+        renderNoticias([{ 
+            titulo: 'Error',
+            descripcion: error.message
+        }]);
+        setEstado('Error al cargar noticias');
     } finally {
-        btnCargarNoticias.disabled = false;
+        btnCargar.disabled = false;
     }
 });
+
+//HOLIIIIIIIIIII
